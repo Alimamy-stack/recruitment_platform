@@ -1,0 +1,54 @@
+.tg-candidate-profile {
+  margin: 40px auto;
+  padding: 40px 48px 56px;
+}
+
+.tg-candidate-profile__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.tg-candidate-profile__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 32px;
+}
+
+@media (max-width: 767px) {
+  .tg-candidate-profile {
+    box-sizing: border-box;
+    margin-inline: 12px;
+    margin-block: 16px;
+    padding: 20px 16px 28px;
+  }
+
+  .tg-candidate-profile__layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .tg-candidate-profile__photo {
+    align-self: center;
+  }
+
+  .tg-candidate-profile__form,
+  .tg-candidate-profile__fields > div {
+    min-width: 0;
+  }
+
+  .tg-candidate-profile__fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .tg-candidate-profile__fields :is(input, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tg-candidate-profile__actions button {
+    width: 100%;
+  }
+}

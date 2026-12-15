@@ -8,7 +8,15 @@ import { clearSession } from "../utils/auth";
 export default function JobSeekerLayout() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [sidebarOpen, setSidebarOpen] = useState(() =>
+        window.matchMedia("(min-width: 1024px)").matches
+    );
+    useEffect(() => {
+        const desktop = window.matchMedia("(min-width: 1024px)");
+        const sync = (event: MediaQueryListEvent) => setSidebarOpen(event.matches);
+        desktop.addEventListener("change", sync);
+        return () => desktop.removeEventListener("change", sync);
+    }, []);
     const [email, setEmail] = useState<string | undefined>(undefined);
     const navigate = useNavigate();
 
@@ -76,7 +84,10 @@ export default function JobSeekerLayout() {
                     <div className="flex items-center gap-4 flex-1">
                         {/* Mobile Menu Toggle */}
                         <button
-                            onClick={() => setSidebarOpen(!sidebarOpen)}
+                            onClick={() => setSidebarOpen(open => !open)}
+                            aria-label="Toggle job seeker menu"
+                            aria-expanded={sidebarOpen}
+                            aria-controls="tg-job-seeker-menu"
                             className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
                         >
                             <i className="fa-solid fa-bars text-gray-600 text-lg"></i>
@@ -84,7 +95,10 @@ export default function JobSeekerLayout() {
 
                         {/* Desktop Sidebar Toggle */}
                         <button
-                            onClick={() => setSidebarOpen(!sidebarOpen)}
+                            onClick={() => setSidebarOpen(open => !open)}
+                            aria-label="Toggle job seeker menu"
+                            aria-expanded={sidebarOpen}
+                            aria-controls="tg-job-seeker-menu"
                             className="hidden lg:block p-2 hover:bg-gray-100 rounded-lg transition-colors"
                         >
                             <i className="fa-solid fa-bars text-gray-600 text-lg"></i>

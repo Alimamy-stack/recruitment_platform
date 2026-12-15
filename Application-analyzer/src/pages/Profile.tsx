@@ -1,7 +1,9 @@
+import SkillSuggestions from './SkillSuggestions'
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { authService, profileService } from "../api/services";
+import "./Profile.css";
 
 // Must match JobSeekerProfile.GENDER_CHOICES in the Django backend (profiles/models.py)
 const GENDER_OPTIONS = [
@@ -200,12 +202,11 @@ export default function Profile() {
       <ToastContainer />
       {/* Main content */}
       <div
+        className="tg-candidate-profile"
         style={{
           maxWidth: 1100,
-          margin: "40px auto",
           background: "#fff",
           borderRadius: 10,
-          padding: "40px 48px 56px 48px",
           boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
         }}
       >
@@ -228,9 +229,9 @@ export default function Profile() {
             <span style={{ fontSize: 22, marginRight: 4 }}>←</span> Back
           </button>
         </div>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 32 }}>
+        <div className="tg-candidate-profile__layout">
           {/* Avatar and change photo */}
-          <div style={{ minWidth: 120, textAlign: "center" }}>
+          <div className="tg-candidate-profile__photo" style={{ minWidth: 120, textAlign: "center" }}>
             {picturePreview ? (
               <img
                 src={picturePreview}
@@ -293,18 +294,12 @@ export default function Profile() {
           </div>
 
           {/* Form */}
-          <form style={{ flex: 1 }} onSubmit={handleSubmit}>
+          <form className="tg-candidate-profile__form" style={{ flex: 1 }} onSubmit={handleSubmit}>
             <fieldset
               disabled={loading || saving}
               style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}
             >
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "28px 32px",
-                }}
-              >
+              <div className="tg-candidate-profile__fields">
                 <div>
                   <label style={labelStyle}>First Name</label>
                   <input
@@ -401,7 +396,7 @@ export default function Profile() {
                   />
                 </div>
               </div>
-              <div style={{ textAlign: "right", marginTop: 48 }}>
+              <div className="tg-candidate-profile__actions" style={{ textAlign: "right", marginTop: 48 }}>
                 <button
                   type="submit"
                   style={{
@@ -421,6 +416,7 @@ export default function Profile() {
               </div>
             </fieldset>
           </form>
+          <SkillSuggestions />
         </div>
       </div>
     </div>

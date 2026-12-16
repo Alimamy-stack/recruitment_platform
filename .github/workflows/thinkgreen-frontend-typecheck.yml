@@ -22,3 +22,21 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm exec --offline -- tsc -b
+      - name: Build test candidate
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.thinkgreenafrikasl.org
+      - name: Test mobile profiles and skills with fixture data
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tga-browser"
+          source "$RUNNER_TEMP/tga-browser/bin/activate"
+          python -m pip install --disable-pip-version-check 'playwright==1.51.0'
+          python -m playwright install chromium
+          python scripts/thinkgreen-frontend-smoke.py
+      - name: Save verified frontend candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: thinkgreen-frontend-release-candidate
+          path: Application-analyzer/dist/
+          if-no-files-found: error
+          retention-days: 7

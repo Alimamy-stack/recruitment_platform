@@ -40,7 +40,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [roleError, setRoleError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const submittingRef = useRef(false);
 
   const copy = ROLE_COPY[activeRole];
@@ -52,7 +52,7 @@ export default function Login() {
     setEmail("");
     setPassword("");
     setRememberMe(false);
-    setRoleError(null);
+    setFormError(null);
   }
 
   const handleLogin = async (e: FormEvent) => {
@@ -63,10 +63,10 @@ export default function Login() {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setLoading(true);
-    setRoleError(null);
+    setFormError(null);
 
     try {
-      const response = await axios.post('/auth/login/', { email, password });
+      const response = await axios.post('/auth/login/', { email, password }, { timeout: 18000 });
       const { access, refresh, user_data: user } = response.data;
 
       // The account's real role comes from the server. If it doesn't match the
@@ -76,9 +76,7 @@ export default function Login() {
           user.role === "business"
             ? "This is a ThinkGreen Afrika business account. Please use the Business login page."
             : `This account is registered as a ${roleLabel(user.role)}. Please use the ${roleLabel(user.role)} tab instead.`;
-        setRoleError(message);
-        toast.error(message, { position: "top-right", autoClose: 5000 });
-        submittingRef.current = false;
+        setFormError(message);
         return;
       }
 
@@ -95,11 +93,20 @@ export default function Login() {
       handleAuth(e);
       navigate(homeForRole(user.role), { replace: true });
     } catch (err: any) {
-      const data = err.response?.data;
-      const errorMessage = data?.error || data?.detail || "Login failed";
-      toast.error(errorMessage, { position: "top-right", autoClose: 5000 });
-      submittingRef.current = false;
+      const status = err.response?.status;
+      const message =
+        status === 423
+          ? "This account is temporarily locked. Wait before trying again."
+          : status === 429
+            ? "Too many sign-in attempts. Wait before trying again."
+            : !err.response
+              ? "We couldn’t reach the sign-in service in time. Don’t reset your password for this error."
+              : status === 400 || status === 401
+                ? "That email and password didn’t match. Check which account you’re using."
+                : "Sign-in couldn’t be completed. Please try again later.";
+      setFormError(message);
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -140,14 +147,6 @@ export default function Login() {
           ))}
         </div>
       </div>
-
-      {/* Role error — shown when credentials are valid but belong to the other role */}
-      {roleError && (
-        <div className="max-w-sm mx-auto mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <i className="fa-solid fa-circle-exclamation mt-0.5"></i>
-          <span>{roleError}</span>
-        </div>
-      )}
 
       {/* Dynamic form area — only this block changes between tabs */}
       <div key={activeRole} className="animate-fadein">
@@ -215,14 +214,13 @@ export default function Login() {
             )}
           </button>
 
-          {/* Google Login Button */}
-          <button
-            type="button"
-            className="btn-teal w-full flex items-center justify-center gap-3"
-          >
-            Login with Google
-            <i className="fab fa-google text-xl"></i>
-          </button>
+          {formError && (
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {formError}
+            </p>
+          )}
+
+          <p className="text-sm text-center text-gray-600">Google sign-in isn’t available yet.</p>
         </form>
 
         {/* Sign-up is for job seekers only; recruiters are created by their company */}

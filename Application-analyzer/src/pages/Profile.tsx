@@ -1,6 +1,6 @@
 import SkillSuggestions from './SkillSuggestions'
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { authService, profileService } from "../api/services";
 import "./Profile.css";
@@ -61,6 +61,7 @@ function readStoredUser(): { first_name?: string; last_name?: string; email?: st
 
 export default function Profile() {
   const navigate = useNavigate();
+  const profileOutlet = useOutletContext<{ setSavedProfilePhoto: (url: string) => void } | null>();
   // The app keeps the logged-in user in localStorage (written by the Login page).
   // There is no AuthProvider wrapping the router, so useAuth() can't be used here.
   const user = readStoredUser();
@@ -183,7 +184,10 @@ export default function Profile() {
 
       setProfileId(saved.id);
       setPicture(null);
-      if (saved.picture) setPicturePreview(saved.picture);
+      if (typeof saved.picture === "string" && saved.picture) {
+        setPicturePreview(saved.picture);
+        profileOutlet?.setSavedProfilePhoto(saved.picture);
+      }
       toast.success("Profile saved successfully!");
     } catch (err) {
       toast.error(extractError(err));

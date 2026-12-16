@@ -1,17 +1,5 @@
 import { useState } from 'react';
-import axios from '../api/axios';
 import { toast } from 'react-toastify';
-
-interface CalendarEvent {
-  id: number;
-  title: string;
-  date: Date;
-  time: string;
-  type: 'interview' | 'deadline' | 'meeting' | 'other';
-  description?: string;
-  candidate?: string;
-  location?: string;
-}
 
 interface ScheduleInterviewModalProps {
   onClose: () => void;

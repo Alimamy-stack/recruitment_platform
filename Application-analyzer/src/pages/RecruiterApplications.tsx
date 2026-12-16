@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "../api/axios";
 import StatCard from "../components/StatCard";
-import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
 
 interface Application {
@@ -38,8 +37,6 @@ export default function RecruiterApplications() {
   const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("positionsLeft");
-  const [selectedJob, setSelectedJob] = useState<string>('');
-  const [selectedStatus, setSelectedStatus] = useState<string>('');
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);

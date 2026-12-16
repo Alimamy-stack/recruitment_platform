@@ -83,8 +83,20 @@ export default function Calendar() {
     setSelectedDate(new Date());
   };
 
-  const handleScheduleInterview = (newEvent: CalendarEvent) => {
-    setEvents([...events, newEvent]);
+  const handleScheduleInterview = (event: {
+    title: string; date: string; event_type: CalendarEvent['type'];
+    location?: string; description?: string;
+  }) => {
+    const date = new Date(event.date);
+    setEvents(previous => [...previous, {
+      id: previous.reduce((highest, item) => Math.max(highest, item.id), 0) + 1,
+      title: event.title,
+      date,
+      time: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: event.event_type,
+      location: event.location,
+      description: event.description,
+    }]);
   };
 
   const { daysInMonth, startingDayOfWeek, year, month } = getDaysInMonth(currentDate);
@@ -344,12 +356,13 @@ export default function Calendar() {
       </div>
 
       {/* Schedule Interview Modal */}
-      <ScheduleInterviewModal
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        onSchedule={handleScheduleInterview}
-        selectedDate={selectedDate || undefined}
-      />
+      {showModal && (
+        <ScheduleInterviewModal
+          onClose={() => setShowModal(false)}
+          onSchedule={handleScheduleInterview}
+          initialDate={selectedDate || undefined}
+        />
+      )}
     </div>
   );
 }

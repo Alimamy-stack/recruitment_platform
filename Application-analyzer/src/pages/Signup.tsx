@@ -1,11 +1,10 @@
 import { FormEvent, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "../api/axios";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function Signup() {
-  const [handleAuth] = useOutletContext() as [(e: FormEvent) => void];
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -55,11 +54,15 @@ export default function Signup() {
       }, 2000);
     } catch (err: any) {
       const data = err.response?.data;
+      const firstFieldError = Object.values(data || {})[0];
+      const fallbackError = Array.isArray(firstFieldError) && typeof firstFieldError[0] === 'string'
+        ? firstFieldError[0]
+        : typeof firstFieldError === 'string' ? firstFieldError : undefined;
       const errorMessage = data?.detail
         || data?.email?.[0]
         || data?.password_confirm?.[0]
         || data?.role?.[0]
-        || Object.values(data || {})[0]?.[0]
+        || fallbackError
         || "Signup failed";
       toast.error(errorMessage, {
         position: "top-right",

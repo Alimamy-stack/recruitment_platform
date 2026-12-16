@@ -1,7 +1,7 @@
 import { useNavigate, Outlet } from "react-router-dom"
 import pfpImg from "../assets/pfp.png"
 import { useEffect, useState } from "react"
-import Sidebar from "./Sidebar"
+import Sidebar from "../components/Sidebar"
 
 
 export default function Layout() {

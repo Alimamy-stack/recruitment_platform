@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { applicationService, profileService, jobService, Application, JobSeekerProfile, Job } from "../api/services";
 
 export default function JobSeekerDashboard() {

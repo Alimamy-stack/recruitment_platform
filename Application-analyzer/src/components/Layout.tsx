@@ -2,14 +2,12 @@ import { useNavigate, Outlet, Link } from "react-router-dom"
 import pfpImg from "../assets/pfp.png"
 import { useEffect, useState } from "react"
 import Sidebar from "./Sidebar"
-import { jwtDecode } from "jwt-decode";
 
 
 export default function Layout() {
   
   const [showWind, setShowWind] = useState(false)
   const [ email, setEmail ] = useState<string | undefined>(undefined)
-  const [user, setUser] = useState<any>(null)
   const navigate = useNavigate()
 
   const token = localStorage.getItem("accessToken")
@@ -18,11 +16,6 @@ export default function Layout() {
   useEffect(() => {
     if(mail){
       setEmail(mail)
-    }
-    if (token) {
-      const decoded: any = jwtDecode(token)
-      console.log(decoded)
-      setUser(decoded)
     }
     if (!token) {
       navigate("/login", { replace: true });

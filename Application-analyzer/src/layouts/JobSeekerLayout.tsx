@@ -1,6 +1,7 @@
 import { useNavigate, Outlet, Link } from "react-router-dom";
 import pfpImg from "../assets/pfp.png";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { profileService } from "../api/services";
 import JobSeekerSidebar from "../components/JobSeekerSidebar";
 import { useRoleGuard } from "../hooks/useRoleGuard";
 import { clearSession } from "../utils/auth";
@@ -24,6 +25,25 @@ export default function JobSeekerLayout() {
     // the check resolves, so there's no flash of recruiter content before
     // bouncing here (that flash was the actual bug being reported).
     const { status, user } = useRoleGuard("job_seeker");
+    const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+    const photoRevision = useRef(0);
+    const setSavedProfilePhoto = useCallback((url: string) => {
+        photoRevision.current += 1;
+        setProfilePhoto(url);
+    }, []);
+    const userId = user?.user_id;
+    useEffect(() => {
+        if (status !== "authorized" || !userId) return;
+        let cancelled = false;
+        const before = photoRevision.current;
+        profileService.getJobSeekerProfile().then((data) => {
+            if (cancelled || before !== photoRevision.current) return;
+            const profile = Array.isArray(data) ? data[0] : data?.results?.[0];
+            const picture = profile?.picture;
+            setProfilePhoto(typeof picture === "string" && picture ? picture : null);
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, [status, userId]);
 
     useEffect(() => {
         if (user?.email) {
@@ -187,7 +207,7 @@ export default function JobSeekerLayout() {
                                 }}
                                 className="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
                             >
-                                <img src={pfpImg} alt="Profile" className="w-8 h-8 rounded-full border-2 border-gray-200" />
+                                <img key={profilePhoto ?? "stock"} src={profilePhoto ?? pfpImg} alt="Profile" className="w-8 h-8 rounded-full border-2 border-gray-200 object-cover" onError={() => { if (profilePhoto) setProfilePhoto(current => current === profilePhoto ? null : current); }} />
                                 <div className="hidden md:block text-left">
                                     <p className="text-sm font-semibold text-gray-700">{email || "Job Seeker"}</p>
                                     <p className="text-xs text-gray-500">Job Seeker</p>
@@ -257,7 +277,7 @@ export default function JobSeekerLayout() {
                 }}
             >
                 <div className="p-4 lg:p-6">
-                    <Outlet />
+                    <Outlet context={{ setSavedProfilePhoto }} />
                 </div>
             </main>
         </div>

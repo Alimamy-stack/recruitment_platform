@@ -116,12 +116,17 @@ with sync_playwright() as p:
         else:
             page.get_by_role("button", name="Show all tracks").click()
             expect(page.get_by_label("Target track").get_by_role("option", name="Business Administration & Operations")).to_have_count(1)
+            assert page.locator('select optgroup[label="ThinkGreen role profiles"] option').count() == 11
             search.fill("Business Administration and Operations")
             expect(page.get_by_label("Target track").get_by_role("option", name="Business Administration & Operations")).to_have_count(1)
             search.fill("data science")
-            expect(page.get_by_label("Target track").get_by_role("option", name="Data & Business Analytics")).to_have_count(1)
+            expect(page.get_by_label("Target track").get_by_role("option", name="Data Scientist")).to_have_count(1)
             search.fill("project management")
             expect(page.get_by_label("Target track").get_by_role("option", name="Project Management")).to_have_count(1)
+            page.get_by_role("button", name="Compare with a job description").click()
+            expect(page.get_by_label("Requirements for this role")).to_be_visible()
+            expect(action).to_be_disabled()
+            page.get_by_role("button", name="Use a listed track instead").click()
             search.fill("software development")
             page.get_by_label("Target track").select_option("software")
             assert requests == []

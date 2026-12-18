@@ -1,3 +1,5 @@
+import { thinkgreenRoles } from './thinkgreenRoles.mjs';
+
 const software = {
   label: 'Software Engineering',
   skills: [
@@ -9,13 +11,14 @@ const software = {
 
 const item = (name, terms, action) => ({ name, terms, action });
 export const tracks = {
+  ...thinkgreenRoles,
   software: { ...software, aliases: ['software development', 'software developer', 'web developer', 'computer science', 'frontend', 'backend', 'full stack'] },
   marketing: { label: 'Marketing & Communications', aliases: ['digital marketing', 'content creator', 'copywriter', 'storytelling', 'communications officer', 'social media', 'public relations'], skills: [
     item('Campaign or content production', /\b(?:campaign|content calendar|newsletter|social media posts?|press release|storytelling)\b/i, 'Describe one campaign or piece of content you made, who it was for, and your contribution.'),
     item('Audience and messaging', /\b(?:audience research|audience segment|messaging|copywriting|brand voice|customer interviews?)\b/i, 'Add an example of adapting a message to a particular audience and why you chose that approach.'),
     item('Measuring results', /\b(?:engagement rate|conversion rate|click.through rate|open rate|campaign report|reach|marketing analytics)\b/i, 'Document one campaign measure and what you changed based on it.'),
   ] },
-  analytics: { label: 'Data & Business Analytics', aliases: ['business analyst', 'data analyst', 'data science', 'data scientist', 'business intelligence', 'reporting analyst', 'spreadsheet analyst', 'data analytics', 'monitoring and evaluation'], skills: [
+  analytics: { label: 'Data & Business Analytics', aliases: ['data analyst', 'business intelligence', 'reporting analyst', 'spreadsheet analyst', 'data analytics', 'monitoring and evaluation'], skills: [
     item('Preparing data', /\b(?:dataset|data cleaning|data validation|sql|pivot tables?|excel|spreadsheet)\b/i, 'Describe one dataset you cleaned or checked and how you handled errors or missing values.'),
     item('Analysis and interpretation', /\b(?:dashboard|forecast|trend analysis|data visualization|power bi|tableau|summary statistics|kpi)\b/i, 'Show one chart, dashboard, or analysis you made and explain your main finding.'),
     item('Using findings to inform decisions', /\b(?:recommended|insight|business decision|decision.making|performance report|baseline)\b/i, 'Add one decision your analysis supported, and note an important limitation.'),
@@ -54,11 +57,11 @@ export function searchTracks(query) {
       if (name === input) return Math.max(3, best);
       return tokens.every((token) => words.some((word) => word.startsWith(token))) ? Math.max(2, best) : best;
     }, 0);
-    return score ? [{ id, label: current.label, score }] : [];
-  }).sort((a, b) => b.score - a.score).map(({ id, label }) => ({ id, label }));
+    return score ? [{ id, label: current.label, group: current.group ?? 'Other career tracks', score }] : [];
+  }).sort((a, b) => b.score - a.score || Number(b.group === 'ThinkGreen role profiles') - Number(a.group === 'ThinkGreen role profiles')).map(({ id, label, group }) => ({ id, label, group }));
 }
 
-const wordsOfWork = /\b(?:built|created|wrote|developed|implemented|designed|maintained|fixed|reviewed|contributed|deployed|tested|used|debugged|added|refactored|shipped|led|ran|coordinated|managed|measured|documented|tracked|analy[sz]ed|prepared|conducted|organized|organised|collected|recorded|delivered|planned|produced|launched|validated|cleaned|reported|presented|improved|recommended|evaluated|monitored|surveyed|restored|supervised|handled|facilitated)\b/i;
+const wordsOfWork = /\b(?:built|created|wrote|developed|implemented|designed|maintained|fixed|reviewed|contributed|deployed|tested|used|debugged|added|refactored|shipped|led|ran|coordinated|managed|measured|documented|tracked|analy[sz]ed|prepared|conducted|organized|organised|collected|recorded|delivered|planned|produced|launched|validated|cleaned|reported|presented|published|distributed|wrote|edited|interviewed|negotiated|secured|improved|recommended|evaluated|monitored|surveyed|restored|supervised|handled|facilitated)\b/i;
 const aspirationOrNegation = /\b(?:not|no|never|learning|interested in|want to|plan to|hope to|would like|familiar with)\b/i;
 
 export function compareCv(text, id = 'software') {

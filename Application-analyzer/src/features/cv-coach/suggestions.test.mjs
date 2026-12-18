@@ -23,13 +23,14 @@ test('handles complete evidence without adding another missing skill', () => {
 test('search maps role aliases without silently selecting a track', async () => {
   const { searchTracks } = await import('./suggestions.mjs');
   for (const [query, expected] of Object.entries({
-    'software development': 'software', 'business analyst': 'analytics',
-    'data science': 'analytics', 'data scientist': 'analytics', 'project management': 'projects',
-    'Marketing': 'marketing', 'project coordinator': 'projects',
+    'software development': 'software', 'business analyst': 'business_analyst',
+    'data science': 'data_scientist', 'data scientist': 'data_scientist', 'project management': 'projects',
+    'Marketing': 'marketing_sales', 'project coordinator': 'projects',
     'business administration': 'operations', 'entrepreneurial leadership': 'venture',
     'environmental science': 'conservation',
   })) assert.equal(searchTracks(query)[0]?.id, expected, query);
-  assert.equal(searchTracks('').length, 7);
+  assert.equal(searchTracks('').filter((option) => option.group === 'ThinkGreen role profiles').length, 11);
+  assert.equal(searchTracks('').filter((option) => option.group === 'Other career tracks').length, 7);
   assert.deepEqual(searchTracks('airline pilot'), []);
 });
 
@@ -58,4 +59,17 @@ test('supports written and symbol forms of full track names', async () => {
   }
   assert.equal(searchTracks('business administration')[0]?.id, 'operations');
   assert.deepEqual(searchTracks('airline pilot'), []);
+});
+
+test('ThinkGreen source roles map to distinct checklists', async () => {
+  const { searchTracks } = await import('./suggestions.mjs');
+  for (const [query, id] of Object.entries({
+    'product designer':'product_design', 'marketing manager and salesperson':'marketing_sales',
+    'front end developer':'frontend_dev', 'back end developer':'backend_dev', 'AI Specialised':'ai_specialist',
+    'UI/UX Researcher':'ux_research', 'researcher':'impact_research', 'storyteller and communication':'story_comms',
+    'Data Scientist':'data_scientist', 'Business Developer':'business_dev', 'Business Analyst':'business_analyst',
+  })) assert.equal(searchTracks(query)[0]?.id, id, query);
+  assert.ok(compareCv('Developed regression models and built a dashboard.', 'data_scientist').matched.includes('Statistical or machine-learning analysis'));
+  assert.deepEqual(compareCv('Developed regression models and built a dashboard.', 'business_analyst').matched, ['Evaluating performance and decisions']);
+  assert.ok(compareCv('Published case studies after community interviews.', 'story_comms').matched.includes('Creating and editing stories'));
 });

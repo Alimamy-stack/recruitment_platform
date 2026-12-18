@@ -8,11 +8,13 @@ export default function CvCoachCard() {
   const [query, setQuery] = useState('');
   const [trackSelected, setTrackSelected] = useState('');
   const [requirements, setRequirements] = useState('');
+  const [customMode, setCustomMode] = useState(false);
   const [usedCustom, setUsedCustom] = useState(false);
   const options = searchTracks(query);
-  const custom = options.length === 0;
+  const noMatch = options.length === 0;
+  const custom = noMatch || customMode;
   function changeSearch(value: string) {
-    setQuery(value); setTrackSelected(''); setRequirements(''); setResult(null); setNotice('');
+    setQuery(value); setTrackSelected(''); setRequirements(''); setCustomMode(false); setResult(null); setNotice('');
   }
   const canCompare = custom ? parseRequirements(requirements).length > 0 : Boolean(trackSelected);
   const [busy, setBusy] = useState(false);
@@ -68,18 +70,28 @@ export default function CvCoachCard() {
         {query.trim() ? (options.length ? `${options.length} matching ${options.length === 1 ? 'track' : 'tracks'}. Choose one below.`
           : 'No supported track matches this search.') : 'You can also browse the available tracks below.'}
       </p>
-      {custom && <button type="button" className="min-h-11 font-semibold text-emerald-900 underline" onClick={() => changeSearch('')}>Show all tracks</button>}
+      {query.trim() && <button type="button" disabled={busy} className="min-h-11 font-semibold text-emerald-900 underline" onClick={() => changeSearch('')}>Show all tracks</button>}
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="w-full min-w-0 text-sm font-semibold sm:max-w-xs">
           Target track
-          <select disabled={busy || !options.length} value={trackSelected} onChange={(event) => {
+          <select disabled={busy || custom} value={trackSelected} onChange={(event) => {
             setTrackSelected(event.target.value); setRequirements(''); setResult(null); setNotice('');
           }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base">
             <option value="">Choose a track</option>
-            {options.map(({id, label}) => <option key={id} value={id}>{label}</option>)}
+            {['ThinkGreen role profiles', 'Other career tracks'].map((group) => {
+              const choices = options.filter((option) => option.group === group);
+              return choices.length > 0 && <optgroup key={group} label={group}>
+                {choices.map(({id, label}) => <option key={id} value={id}>{label}</option>)}
+              </optgroup>;
+            })}
           </select>
         </label>
       </div>
+      {!noMatch && <button type="button" disabled={busy}
+        onClick={() => { setCustomMode(!customMode); setResult(null); setNotice(''); }}
+        className="mt-2 min-h-11 font-semibold text-emerald-900 underline">
+        {customMode ? 'Use a listed track instead' : 'Compare with a job description'}
+      </button>}
       {custom && (
         <div className="mt-3 max-w-lg">
           <label htmlFor="custom-requirements" className="block text-sm font-semibold">Requirements for this role</label>

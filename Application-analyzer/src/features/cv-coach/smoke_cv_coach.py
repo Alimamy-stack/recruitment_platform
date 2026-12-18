@@ -52,6 +52,7 @@ cases = [
     (390, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", docx(fixture), None),
     (430, "application/pdf", pdf(""), "couldn’t find enough readable text"),
     (1280, None, None, "No compatible saved CV found"),
+    (375, "application/pdf", pdf("Documented hydraulic pump maintenance."), None),
 ]
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"),
@@ -101,23 +102,32 @@ with sync_playwright() as p:
         search.fill("airline pilot")
         expect(page.get_by_text("No supported track matches this search.")).to_be_visible()
         expect(action).to_be_disabled()
-        page.get_by_role("button", name="Show general CV guidance").click()
-        expect(page.get_by_text("your CV was not read or compared", exact=False)).to_be_visible()
         assert requests == []
-        search.fill("business analyst")
-        expect(page.get_by_label("Target track").get_by_role("option", name="Data & Business Analytics")).to_have_count(1)
-        search.fill("software development")
-        page.get_by_label("Target track").select_option("software")
-        assert requests == []
-        action.click()
-        if error:
-            expect(page.get_by_role("status").get_by_text(error, exact=False)).to_be_visible(timeout=14000)
+        if width == 375:
+            search.fill("marine service technician")
+            expect(action).to_be_disabled()
+            page.get_by_label("Requirements for this role").fill("Hydraulic pump maintenance\nValve inspections")
+            expect(action).to_be_enabled()
+            assert requests == []
+            action.click()
+            expect(page.get_by_role("heading", name="Possible evidence in your CV")).to_be_visible(timeout=14000)
+            expect(page.get_by_text("Hydraulic pump maintenance", exact=True)).to_be_visible()
+            expect(page.get_by_text("Valve inspections", exact=True)).to_be_visible()
         else:
-            expect(page.get_by_role("heading", name="One practical next step")).to_be_visible(timeout=14000)
-            expect(page.get_by_text("Testing and debugging", exact=True)).to_be_visible()
-            expect(page.get_by_text("Version control and collaboration", exact=True)).to_be_visible()
-            page.get_by_role("button", name="Clear results").click()
-            expect(page.get_by_role("heading", name="One practical next step")).to_have_count(0)
+            search.fill("business analyst")
+            expect(page.get_by_label("Target track").get_by_role("option", name="Data & Business Analytics")).to_have_count(1)
+            search.fill("software development")
+            page.get_by_label("Target track").select_option("software")
+            assert requests == []
+            action.click()
+            if error:
+                expect(page.get_by_role("status").get_by_text(error, exact=False)).to_be_visible(timeout=14000)
+            else:
+                expect(page.get_by_role("heading", name="One practical next step")).to_be_visible(timeout=14000)
+                expect(page.get_by_text("Testing and debugging", exact=True)).to_be_visible()
+                expect(page.get_by_text("Version control and collaboration", exact=True)).to_be_visible()
+                page.get_by_role("button", name="Clear results").click()
+                expect(page.get_by_role("heading", name="One practical next step")).to_have_count(0)
         assert requests == [resume_path]
         with page.expect_download() as download:
             page.get_by_role("link", name="Download ThinkGreen’s recommended CV template (Word)").click()

@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from '../../api/axios';
-import { compareCv, searchTracks } from './suggestions.mjs';
+import { compareCv, compareCvRequirements, parseRequirements, searchTracks } from './suggestions.mjs';
 
 type Result = ReturnType<typeof compareCv>;
 
 export default function CvCoachCard() {
   const [query, setQuery] = useState('');
   const [trackSelected, setTrackSelected] = useState('');
-  const [general, setGeneral] = useState(false);
+  const [requirements, setRequirements] = useState('');
+  const [usedCustom, setUsedCustom] = useState(false);
   const options = searchTracks(query);
+  const custom = options.length === 0;
+  const canCompare = custom ? parseRequirements(requirements).length > 0 : Boolean(trackSelected);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [notice, setNotice] = useState('');
@@ -16,7 +19,7 @@ export default function CvCoachCard() {
   useEffect(() => () => active.current?.abort(), []);
 
   async function compare() {
-    if (!trackSelected || active.current) return;
+    if (!canCompare || active.current) return;
     const request = new AbortController();
     active.current = request;
     setResult(null);
@@ -33,7 +36,8 @@ export default function CvCoachCard() {
       if (text.replace(/[^\p{L}]/gu, '').length < 30) {
         setNotice('We couldn’t find enough readable text. Try a text-based PDF or Word CV instead of a scan.');
       } else {
-        setResult(compareCv(text, trackSelected));
+        setUsedCustom(custom);
+        setResult(custom ? compareCvRequirements(text, requirements) : compareCv(text, trackSelected));
       }
     } catch (error) {
       if (request.signal.aborted) return;
@@ -56,7 +60,7 @@ export default function CvCoachCard() {
         Search for a role or track
         <input type="search" maxLength={100} value={query} disabled={busy}
           placeholder="For example, business analyst" onChange={(event) => {
-            setQuery(event.target.value); setTrackSelected(''); setGeneral(false); setResult(null); setNotice('');
+            setQuery(event.target.value); setTrackSelected(''); setRequirements(''); setResult(null); setNotice('');
           }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base" />
       </label>
       <p className="mt-2 text-sm" role="status">
@@ -67,26 +71,27 @@ export default function CvCoachCard() {
         <label className="w-full min-w-0 text-sm font-semibold sm:max-w-xs">
           Target track
           <select disabled={busy || !options.length} value={trackSelected} onChange={(event) => {
-            setTrackSelected(event.target.value); setGeneral(false); setResult(null); setNotice('');
+            setTrackSelected(event.target.value); setRequirements(''); setResult(null); setNotice('');
           }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base">
             <option value="">Choose a track</option>
             {options.map(({id, label}) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
-        <button type="button" disabled={!trackSelected || busy} onClick={() => { void compare(); }}
-          className="min-h-11 rounded-md bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-50">
-          {busy ? 'Reading your CV…' : 'Compare my CV'}
-        </button>
       </div>
-      {!options.length && (
-        <div className="mt-2">
-          <button type="button" className="min-h-11 font-semibold text-emerald-900 underline"
-            onClick={() => setGeneral(true)}>Show general CV guidance</button>
-          {general && (
-            <p role="status" className="text-sm">Pick one relevant project, describe what you did, and add a result you can back up. This is general guidance; your CV was not read or compared to an unsupported role.</p>
-          )}
+      {custom && (
+        <div className="mt-3 max-w-lg">
+          <label htmlFor="custom-requirements" className="block text-sm font-semibold">Requirements for this role</label>
+          <p id="custom-role-help" className="mt-1 text-sm">Paste up to five requirements from the job description, one per line. The coach checks for possible evidence in your CV. It doesn’t guess requirements from the title, rank you, or share this text.</p>
+          <textarea id="custom-requirements" aria-describedby="custom-role-help" value={requirements}
+            onChange={(event) => { setRequirements(event.target.value); setResult(null); setNotice(''); }}
+            disabled={busy} rows={4} maxLength={1000} placeholder="For example: hydraulic pump maintenance"
+            className="mt-2 block w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base" />
         </div>
       )}
+        <button type="button" disabled={!canCompare || busy} onClick={() => { void compare(); }}
+          className="mt-3 block min-h-11 rounded-md bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-50">
+          {busy ? 'Reading your CV…' : 'Compare my CV'}
+        </button>
       <a className="mt-4 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline"
         href="/resources/thinkgreen-recommended-cv-template.docx" download>
         Download ThinkGreen’s recommended CV template (Word)
@@ -95,12 +100,12 @@ export default function CvCoachCard() {
         {notice && <p className="mt-3">{notice}</p>}
         {result && (
           <div className="mt-3 break-words rounded-lg border border-emerald-200 bg-white p-4">
-            <h3 className="font-semibold">Shown in your CV</h3>
+            <h3 className="font-semibold">{usedCustom ? 'Possible evidence in your CV' : 'Shown in your CV'}</h3>
             {result.matched.length ? <ul className="ml-5 list-disc">{result.matched.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-              : <p>No clear examples found for this track.</p>}
+              : <p>No clear examples found for these requirements.</p>}
             <h3 className="mt-3 font-semibold">Not clearly shown in your CV</h3>
             {result.unshown.length ? <ul className="ml-5 list-disc">{result.unshown.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-              : <p>Your CV shows examples for each item in this starter checklist.</p>}
+              : <p>Your CV shows possible evidence for each item compared.</p>}
             <p className="mt-2 text-sm">What isn’t shown here isn’t proof that you lack the skill.</p>
             <h3 className="mt-3 font-semibold">One practical next step</h3>
             <p>{result.next}</p>

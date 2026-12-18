@@ -57,7 +57,7 @@ export function searchTracks(query) {
   }).sort((a, b) => b.score - a.score).map(({ id, label }) => ({ id, label }));
 }
 
-const wordsOfWork = /\b(?:built|created|wrote|developed|implemented|designed|maintained|fixed|reviewed|contributed|deployed|tested|used|debugged|added|refactored|shipped|led|ran|coordinated|managed|measured|tracked|analy[sz]ed|prepared|conducted|organized|organised|collected|recorded|delivered|planned|produced|launched|validated|cleaned|reported|presented|improved|recommended|evaluated|monitored|surveyed|restored|supervised|handled|facilitated)\b/i;
+const wordsOfWork = /\b(?:built|created|wrote|developed|implemented|designed|maintained|fixed|reviewed|contributed|deployed|tested|used|debugged|added|refactored|shipped|led|ran|coordinated|managed|measured|documented|tracked|analy[sz]ed|prepared|conducted|organized|organised|collected|recorded|delivered|planned|produced|launched|validated|cleaned|reported|presented|improved|recommended|evaluated|monitored|surveyed|restored|supervised|handled|facilitated)\b/i;
 const aspirationOrNegation = /\b(?:not|no|never|learning|interested in|want to|plan to|hope to|would like|familiar with)\b/i;
 
 export function compareCv(text, id = 'software') {
@@ -70,4 +70,33 @@ export function compareCv(text, id = 'software') {
     else unshown.push(skill);
   }
   return { matched, unshown: unshown.map((x) => x.name), next: unshown[0]?.action ?? 'Pick an example and add a concrete result that you can substantiate.' };
+}
+
+const common = new Set('a an and are as at be by can clearly demonstrable demonstrate demonstrated for from good in is it its must of on or our role should skill skills that the their this to using we with work year years you your experience proficiency knowledge strong ability'.split(' '));
+const customTokens = (value) => [...new Set(normalize(value).split(' ').filter((token) => token.length >= 2 && !common.has(token)))];
+
+export function parseRequirements(input) {
+  return [...new Set(input.slice(0, 1000).split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:(?:[-*•])|(?:\d+[.)]))\s+/, '').trim())
+    .filter((line) => customTokens(line).length > 0))].slice(0, 5);
+}
+
+export function compareCvRequirements(text, input) {
+  const requirements = parseRequirements(input);
+  if (!requirements.length) throw new RangeError('Add at least one concrete role requirement');
+  const evidence = text.slice(0, 60_000).split(/(?:\r?\n|[!?;]|\.\s)+/)
+    .filter((line) => wordsOfWork.test(line) && !aspirationOrNegation.test(line))
+    .map((line) => new Set(customTokens(line)));
+  const matched = [];
+  const unshown = [];
+  for (const requirement of requirements) {
+    const concepts = customTokens(requirement);
+    const possible = evidence.some((line) => concepts.every((token) =>
+      line.has(token) || line.has(token + 's') || (token.endsWith('s') && line.has(token.slice(0, -1)))));
+    (possible ? matched : unshown).push(requirement);
+  }
+  const next = unshown.length
+    ? 'Pick one requirement not clearly shown. If you’ve done relevant work, add what you did, how you did it, and the result.'
+    : 'Add a concrete result to one of the examples that may match this role.';
+  return { matched, unshown, next };
 }

@@ -39,3 +39,12 @@ test('track-specific checks use different evidence and unknown roles are rejecte
   assert.deepEqual(compareCv('Created a content calendar and analyzed engagement rate.', 'software').matched, []);
   assert.throws(() => compareCv('Not a recognized track', 'unknown'), RangeError);
 });
+
+test('custom comparison uses only the pasted requirements and clear actions', async () => {
+  const { compareCvRequirements, parseRequirements } = await import('./suggestions.mjs');
+  const custom = compareCvRequirements('Documented hydraulic pump maintenance. Interested in valve inspections. Repair logs.', '• Hydraulic pump maintenance\n- Valve inspections\nRepair logs');
+  assert.deepEqual(custom.matched, ['Hydraulic pump maintenance']);
+  assert.deepEqual(custom.unshown, ['Valve inspections', 'Repair logs']);
+  assert.equal(parseRequirements('and the and').length, 0);
+  assert.throws(() => compareCvRequirements('Any CV content', ''), RangeError);
+});

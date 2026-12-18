@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from '../../api/axios';
-import { compareCv, track } from './suggestions.mjs';
+import { compareCv, searchTracks } from './suggestions.mjs';
 
 type Result = ReturnType<typeof compareCv>;
 
 export default function CvCoachCard() {
-  const [trackSelected, setTrackSelected] = useState(false);
+  const [query, setQuery] = useState('');
+  const [trackSelected, setTrackSelected] = useState('');
+  const [general, setGeneral] = useState(false);
+  const options = searchTracks(query);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [notice, setNotice] = useState('');
@@ -30,7 +33,7 @@ export default function CvCoachCard() {
       if (text.replace(/[^\p{L}]/gu, '').length < 30) {
         setNotice('We couldn’t find enough readable text. Try a text-based PDF or Word CV instead of a scan.');
       } else {
-        setResult(compareCv(text));
+        setResult(compareCv(text, trackSelected));
       }
     } catch (error) {
       if (request.signal.aborted) return;
@@ -49,14 +52,25 @@ export default function CvCoachCard() {
       <h2 id="cv-coach-title" className="text-xl font-bold text-emerald-950">CV Coach</h2>
       <p className="mt-2">See what your saved CV shows for the track you’re interested in, and get one practical next step.</p>
       <p className="mt-2 text-sm text-slate-700">Optional, private guidance. The comparison runs in your browser. It does not save the results, share them with recruiters, or change an application.</p>
-      <div className="mt-4 flex flex-wrap items-end gap-3">
-        <label className="w-full min-w-0 text-sm font-semibold sm:w-auto">
+      <label className="mt-4 block max-w-md text-sm font-semibold">
+        Search for a role or track
+        <input type="search" maxLength={100} value={query} disabled={busy}
+          placeholder="For example, business analyst" onChange={(event) => {
+            setQuery(event.target.value); setTrackSelected(''); setGeneral(false); setResult(null); setNotice('');
+          }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base" />
+      </label>
+      <p className="mt-2 text-sm" role="status">
+        {query.trim() ? (options.length ? `${options.length} matching ${options.length === 1 ? 'track' : 'tracks'}. Choose one below.`
+          : 'No supported track matches this search.') : 'You can also browse the available tracks below.'}
+      </p>
+      <div className="mt-3 flex flex-wrap items-end gap-3">
+        <label className="w-full min-w-0 text-sm font-semibold sm:max-w-xs">
           Target track
-          <select disabled={busy} value={trackSelected ? 'software' : ''} onChange={(event) => {
-            setTrackSelected(event.target.value === 'software'); setResult(null); setNotice('');
-          }} className="mt-1 block min-h-11 w-full rounded-md border border-slate-500 bg-white p-2 text-base">
+          <select disabled={busy || !options.length} value={trackSelected} onChange={(event) => {
+            setTrackSelected(event.target.value); setGeneral(false); setResult(null); setNotice('');
+          }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base">
             <option value="">Choose a track</option>
-            <option value="software">{track.label}</option>
+            {options.map(({id, label}) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         <button type="button" disabled={!trackSelected || busy} onClick={() => { void compare(); }}
@@ -64,6 +78,15 @@ export default function CvCoachCard() {
           {busy ? 'Reading your CV…' : 'Compare my CV'}
         </button>
       </div>
+      {!options.length && (
+        <div className="mt-2">
+          <button type="button" className="min-h-11 font-semibold text-emerald-900 underline"
+            onClick={() => setGeneral(true)}>Show general CV guidance</button>
+          {general && (
+            <p role="status" className="text-sm">Pick one relevant project, describe what you did, and add a result you can back up. This is general guidance; your CV was not read or compared to an unsupported role.</p>
+          )}
+        </div>
+      )}
       <a className="mt-4 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline"
         href="/resources/thinkgreen-recommended-cv-template.docx" download>
         Download ThinkGreen’s recommended CV template (Word)

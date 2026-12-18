@@ -19,3 +19,23 @@ test('handles complete evidence without adding another missing skill', () => {
   assert.equal(output.unshown.length, 0);
   assert.match(output.next, /concrete result/i);
 });
+
+test('search maps role aliases without silently selecting a track', async () => {
+  const { searchTracks } = await import('./suggestions.mjs');
+  for (const [query, expected] of Object.entries({
+    'software development': 'software', 'business analyst': 'analytics',
+    'Marketing': 'marketing', 'project coordinator': 'projects',
+    'business administration': 'operations', 'entrepreneurial leadership': 'venture',
+    'environmental science': 'conservation',
+  })) assert.equal(searchTracks(query)[0]?.id, expected, query);
+  assert.equal(searchTracks('').length, 7);
+  assert.deepEqual(searchTracks('airline pilot'), []);
+});
+
+test('track-specific checks use different evidence and unknown roles are rejected', () => {
+  assert.ok(compareCv('Created a content calendar. Analyzed engagement rate in the campaign report.', 'marketing').matched.includes('Campaign or content production'));
+  assert.ok(compareCv('Built a dashboard and cleaned a dataset using SQL.', 'analytics').matched.includes('Analysis and interpretation'));
+  assert.ok(compareCv('Conducted field surveys. Monitored survival rates at mangrove plots.', 'conservation').matched.includes('Field observation and data collection'));
+  assert.deepEqual(compareCv('Created a content calendar and analyzed engagement rate.', 'software').matched, []);
+  assert.throws(() => compareCv('Not a recognized track', 'unknown'), RangeError);
+});

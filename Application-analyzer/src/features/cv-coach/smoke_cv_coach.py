@@ -97,6 +97,16 @@ with sync_playwright() as p:
         action = page.get_by_role("button", name="Compare my CV")
         expect(action).to_be_disabled()
         assert requests == []
+        search = page.get_by_label("Search for a role or track")
+        search.fill("airline pilot")
+        expect(page.get_by_text("No supported track matches this search.")).to_be_visible()
+        expect(action).to_be_disabled()
+        page.get_by_role("button", name="Show general CV guidance").click()
+        expect(page.get_by_text("your CV was not read or compared", exact=False)).to_be_visible()
+        assert requests == []
+        search.fill("business analyst")
+        expect(page.get_by_label("Target track").get_by_role("option", name="Data & Business Analytics")).to_have_count(1)
+        search.fill("software development")
         page.get_by_label("Target track").select_option("software")
         assert requests == []
         action.click()

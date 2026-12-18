@@ -7,7 +7,7 @@
 - Independent public site on Cloudflare Pages. Recruitment is a separate application at [ThinkGreen Recruitment](https://www.thinkgreenafrikasl.org/login).
 - Browser application: React and TypeScript, built with Vite and Tailwind in `Application-analyzer/`. Nginx serves the built assets and single-page entry point.
 - Recruitment API: Django REST Framework and JWT, served by Gunicorn on Google Cloud. The deployment checked on 18 December 2026 used **SQLite**, not PostgreSQL. Celery background services are separate; verify effective service configuration before changing them.
-- The CV Coach source and isolated tests are in [the coach runbook](docs/cv-coach.md). The live coach currently compares Software Engineering only and uses a job seeker's own saved CV after opt-in.
+- The CV Coach source and isolated tests are in [the coach runbook](docs/cv-coach.md). The live coach offers seven searchable tracks and custom role requirements. It uses a job seeker's own saved CV after opt-in. The reviewed role-picker changes are on [the feature branch](https://github.com/Alimamy-stack/recruitment_platform/tree/tga/cv-coach-role-picker); this deployment guide does not replace the source reconciliation checks.
 
 ## Start locally
 

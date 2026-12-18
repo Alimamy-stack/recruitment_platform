@@ -15,7 +15,7 @@ export const tracks = {
     item('Audience and messaging', /\b(?:audience research|audience segment|messaging|copywriting|brand voice|customer interviews?)\b/i, 'Add an example of adapting a message to a particular audience and why you chose that approach.'),
     item('Measuring results', /\b(?:engagement rate|conversion rate|click.through rate|open rate|campaign report|reach|marketing analytics)\b/i, 'Document one campaign measure and what you changed based on it.'),
   ] },
-  analytics: { label: 'Data & Business Analytics', aliases: ['business analyst', 'data analyst', 'business intelligence', 'reporting analyst', 'spreadsheet analyst', 'data analytics', 'monitoring and evaluation'], skills: [
+  analytics: { label: 'Data & Business Analytics', aliases: ['business analyst', 'data analyst', 'data science', 'data scientist', 'business intelligence', 'reporting analyst', 'spreadsheet analyst', 'data analytics', 'monitoring and evaluation'], skills: [
     item('Preparing data', /\b(?:dataset|data cleaning|data validation|sql|pivot tables?|excel|spreadsheet)\b/i, 'Describe one dataset you cleaned or checked and how you handled errors or missing values.'),
     item('Analysis and interpretation', /\b(?:dashboard|forecast|trend analysis|data visualization|power bi|tableau|summary statistics|kpi)\b/i, 'Show one chart, dashboard, or analysis you made and explain your main finding.'),
     item('Using findings to inform decisions', /\b(?:recommended|insight|business decision|decision.making|performance report|baseline)\b/i, 'Add one decision your analysis supported, and note an important limitation.'),
@@ -43,11 +43,12 @@ export const tracks = {
 };
 
 const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '').replace(/[^\p{Letter}\p{Number}]+/gu, ' ').trim();
+const normalizeRole = (value) => normalize(value).split(' ').filter((word) => word !== 'and').join(' ');
 export function searchTracks(query) {
-  const input = normalize(query.slice(0, 100));
+  const input = normalizeRole(query.slice(0, 100));
   const tokens = input.split(' ').filter(Boolean);
   return Object.entries(tracks).flatMap(([id, current]) => {
-    const names = [current.label, ...current.aliases].map(normalize);
+    const names = [current.label, ...current.aliases].map(normalizeRole);
     const score = !tokens.length ? 1 : names.reduce((best, name) => {
       const words = name.split(' ');
       if (name === input) return Math.max(3, best);

@@ -114,8 +114,14 @@ with sync_playwright() as p:
             expect(page.get_by_text("Hydraulic pump maintenance", exact=True)).to_be_visible()
             expect(page.get_by_text("Valve inspections", exact=True)).to_be_visible()
         else:
-            search.fill("business analyst")
+            page.get_by_role("button", name="Show all tracks").click()
+            expect(page.get_by_label("Target track").get_by_role("option", name="Business Administration & Operations")).to_have_count(1)
+            search.fill("Business Administration and Operations")
+            expect(page.get_by_label("Target track").get_by_role("option", name="Business Administration & Operations")).to_have_count(1)
+            search.fill("data science")
             expect(page.get_by_label("Target track").get_by_role("option", name="Data & Business Analytics")).to_have_count(1)
+            search.fill("project management")
+            expect(page.get_by_label("Target track").get_by_role("option", name="Project Management")).to_have_count(1)
             search.fill("software development")
             page.get_by_label("Target track").select_option("software")
             assert requests == []

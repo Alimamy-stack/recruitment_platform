@@ -11,6 +11,9 @@ export default function CvCoachCard() {
   const [usedCustom, setUsedCustom] = useState(false);
   const options = searchTracks(query);
   const custom = options.length === 0;
+  function changeSearch(value: string) {
+    setQuery(value); setTrackSelected(''); setRequirements(''); setResult(null); setNotice('');
+  }
   const canCompare = custom ? parseRequirements(requirements).length > 0 : Boolean(trackSelected);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -59,14 +62,13 @@ export default function CvCoachCard() {
       <label className="mt-4 block max-w-md text-sm font-semibold">
         Search for a role or track
         <input type="search" maxLength={100} value={query} disabled={busy}
-          placeholder="For example, business analyst" onChange={(event) => {
-            setQuery(event.target.value); setTrackSelected(''); setRequirements(''); setResult(null); setNotice('');
-          }} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base" />
+          placeholder="For example, business analyst" onChange={(event) => changeSearch(event.target.value)} className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-500 bg-white p-2 text-base" />
       </label>
       <p className="mt-2 text-sm" role="status">
         {query.trim() ? (options.length ? `${options.length} matching ${options.length === 1 ? 'track' : 'tracks'}. Choose one below.`
           : 'No supported track matches this search.') : 'You can also browse the available tracks below.'}
       </p>
+      {custom && <button type="button" className="min-h-11 font-semibold text-emerald-900 underline" onClick={() => changeSearch('')}>Show all tracks</button>}
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="w-full min-w-0 text-sm font-semibold sm:max-w-xs">
           Target track

@@ -24,6 +24,7 @@ test('search maps role aliases without silently selecting a track', async () => 
   const { searchTracks } = await import('./suggestions.mjs');
   for (const [query, expected] of Object.entries({
     'software development': 'software', 'business analyst': 'analytics',
+    'data science': 'analytics', 'data scientist': 'analytics', 'project management': 'projects',
     'Marketing': 'marketing', 'project coordinator': 'projects',
     'business administration': 'operations', 'entrepreneurial leadership': 'venture',
     'environmental science': 'conservation',
@@ -47,4 +48,14 @@ test('custom comparison uses only the pasted requirements and clear actions', as
   assert.deepEqual(custom.unshown, ['Valve inspections', 'Repair logs']);
   assert.equal(parseRequirements('and the and').length, 0);
   assert.throws(() => compareCvRequirements('Any CV content', ''), RangeError);
+});
+
+test('supports written and symbol forms of full track names', async () => {
+  const { searchTracks } = await import('./suggestions.mjs');
+  for (const join of ['and', '&', '+']) {
+    assert.equal(searchTracks(`Business Administration ${join} Operations`)[0]?.id, 'operations');
+    assert.equal(searchTracks(`Marketing ${join} Communications`)[0]?.id, 'marketing');
+  }
+  assert.equal(searchTracks('business administration')[0]?.id, 'operations');
+  assert.deepEqual(searchTracks('airline pilot'), []);
 });

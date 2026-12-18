@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => ({
         manualChunks: undefined,
         entryFileNames: `assets/[name]-[hash].js`,
         chunkFileNames: `assets/[name]-[hash].js`,
-        assetFileNames: `assets/[name]-[hash].[ext]`
+        assetFileNames: (asset) => asset.names.includes('pdf.worker.min.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash].[ext]'
       }
     }
   },
